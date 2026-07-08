@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>算法参数调优面板 - 王军儒 202335020538</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card-hover: #273549;
+    --border: #334155;
+    --text: #e2e8f0;
+    --text-muted: #94a3b8;
+    --accent: #3b82f6;
+    --accent-glow: #60a5fa;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --radius: 10px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== Header ===== */
+  .header {
+    background: linear-gradient(135deg, #1e3a5f 0%, #0f172a 100%);
+    border-bottom: 2px solid var(--accent);
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    box-shadow: 0 2px 20px rgba(59,130,246,0.15);
+  }
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .header-icon {
+    font-size: 28px;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+  }
+  .header h1 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    background: linear-gradient(135deg, #e2e8f0, #60a5fa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .student-badge {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: rgba(59,130,246,0.15);
+    border: 1px solid rgba(59,130,246,0.4);
+    border-radius: 30px;
+    padding: 8px 20px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    backdrop-filter: blur(8px);
+  }
+  .student-badge .id {
+    color: var(--accent-glow);
+    font-family: 'Consolas', 'Courier New', monospace;
+    letter-spacing: 1px;
+  }
+  .student-badge .divider {
+    width: 1px; height: 20px;
+    background: rgba(148,163,184,0.4);
+  }
+  .student-badge .name {
+    color: var(--text);
+  }
+
+  /* ===== Main Layout ===== */
+  .main-container {
+    display: flex;
+    gap: 20px;
+    padding: 20px;
+    max-width: 1400px;
+    margin: 0 auto;
+    min-height: calc(100vh - 90px);
+  }
+  @media (max-width: 900px) {
+    .main-container { flex-direction: column; }
+  }
+
+  /* ===== Sidebar ===== */
+  .sidebar {
+    width: 340px;
+    min-width: 340px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  @media (max-width: 900px) {
+    .sidebar { width: 100%; min-width: 0; }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .card-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--accent-glow);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title::before {
+    content: '';
+    width: 4px; height: 16px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+
+  /* Function radio buttons */
+  .func-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .func-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+    font-size: 0.9rem;
+  }
+  .func-option:hover {
+    background: var(--card-hover);
+    border-color: var(--border);
+  }
+  .func-option.active {
+    background: rgba(59,130,246,0.12);
+    border-color: var(--accent);
+  }
+  .func-option input { accent-color: var(--accent); }
+  .func-name { font-weight: 600; }
+  .func-formula {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-family: 'Consolas', monospace;
+  }
+
+  /* Parameter sliders */
+  .param-group {
+    margin-bottom: 14px;
+  }
+  .param-group:last-child { margin-bottom: 0; }
+  .param-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+    font-size: 0.82rem;
+  }
+  .param-name { color: var(--text); font-weight: 500; }
+  .param-value {
+    color: var(--accent-glow);
+    font-family: 'Consolas', monospace;
+    font-weight: 600;
+    background: rgba(59,130,246,0.1);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.78rem;
+  }
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--border) 100%);
+    outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--accent-glow);
+    cursor: pointer;
+    border: 2px solid #fff;
+    box-shadow: 0 0 10px rgba(96,165,250,0.4);
+    transition: box-shadow 0.2s;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover {
+    box-shadow: 0 0 18px rgba(96,165,250,0.7);
+  }
+
+  /* Buttons */
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    padding: 9px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.82rem;
+    transition: all 0.2s;
+    font-family: inherit;
+    letter-spacing: 0.3px;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .btn-primary:hover {
+    background: #2563eb;
+    box-shadow: 0 0 16px rgba(59,130,246,0.4);
+  }
+  .btn-success {
+    background: var(--success);
+    color: #fff;
+    border-color: var(--success);
+  }
+  .btn-success:hover {
+    background: #059669;
+    box-shadow: 0 0 16px rgba(16,185,129,0.4);
+  }
+  .btn-outline {
+    background: transparent;
+    color: var(--text);
+  }
+  .btn-outline:hover {
+    background: var(--card-hover);
+    border-color: var(--text-muted);
+  }
+  .btn-warning {
+    background: var(--warning);
+    color: #000;
+    border-color: var(--warning);
+  }
+  .btn-warning:hover {
+    background: #d97706;
+  }
+  .btn-sm {
+    padding: 5px 10px;
+    font-size: 0.75rem;
+  }
+
+  /* ===== Main Content ===== */
+  .main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .canvas-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  canvas {
+    border-radius: 6px;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .stats-bar {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .stat-card {
+    flex: 1;
+    min-width: 120px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    text-align: center;
+  }
+  .stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    font-family: 'Consolas', monospace;
+  }
+  .stat-value.good { color: var(--success); }
+  .stat-value.warn { color: var(--warning); }
+  .stat-value.info { color: var(--accent-glow); }
+  .stat-label {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 2px;
+  }
+
+  /* Auto-opt results */
+  .auto-result {
+    margin-top: 10px;
+    padding: 10px;
+    background: rgba(16,185,129,0.08);
+    border: 1px solid rgba(16,185,129,0.3);
+    border-radius: 8px;
+    font-size: 0.78rem;
+    display: none;
+    line-height: 1.6;
+  }
+  .auto-result.show { display: block; }
+  .auto-result .best {
+    color: var(--success);
+    font-weight: 700;
+  }
+
+  /* Preset list */
+  .preset-list {
+    max-height: 150px;
+    overflow-y: auto;
+    margin-bottom: 8px;
+  }
+  .preset-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: background 0.15s;
+  }
+  .preset-item:hover { background: var(--card-hover); }
+  .preset-item .del-btn {
+    color: var(--danger);
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    border: none;
+    background: transparent;
+  }
+  .preset-item .del-btn:hover {
+    background: rgba(239,68,68,0.2);
+  }
+
+  .legend {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 8px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <span class="header-icon">🎓</span>
+    <h1>算法参数调优面板</h1>
+  </div>
+  <div class="student-badge">
+    <span class="name">王军儒</span>
+    <span class="divider"></span>
+    <span class="id">202335020538</span>
+  </div>
+</header>
+
+<div class="main-container">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+
+    <!-- Function selection -->
+    <div class="card">
+      <div class="card-title">📐 优化函数选择</div>
+      <div class="func-list" id="funcList">
+        <label class="func-option active" data-func="sphere">
+          <input type="radio" name="func" value="sphere" checked>
+          <div>
+            <div class="func-name">Sphere 函数</div>
+            <div class="func-formula">f(x,y) = x² + y²</div>
+          </div>
+        </label>
+        <label class="func-option" data-func="rosenbrock">
+          <input type="radio" name="func" value="rosenbrock">
+          <div>
+            <div class="func-name">Rosenbrock 香蕉函数</div>
+            <div class="func-formula">f(x,y) = (1-x)² + 100(y-x²)²</div>
+          </div>
+        </label>
+        <label class="func-option" data-func="rastrigin">
+          <input type="radio" name="func" value="rastrigin">
+          <div>
+            <div class="func-name">Rastrigin 多峰函数</div>
+            <div class="func-formula">f(x,y) = 20 + x²-10cos(2πx) + y²-10cos(2πy)</div>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <!-- Parameters -->
+    <div class="card">
+      <div class="card-title">🎚️ 参数调整</div>
+      <div class="param-group">
+        <div class="param-label">
+          <span class="param-name">学习率 (Learning Rate)</span>
+          <span class="param-value" id="lrVal">0.10</span>
+        </div>
+        <input type="range" id="lrSlider" min="0.001" max="0.5" step="0.001" value="0.10">
+      </div>
+      <div class="param-group">
+        <div class="param-label">
+          <span class="param-name">动量 (Momentum)</span>
+          <span class="param-value" id="momVal">0.80</span>
+        </div>
+        <input type="range" id="momSlider" min="0" max="0.99" step="0.01" value="0.80">
+      </div>
+      <div class="param-group">
+        <div class="param-label">
+          <span class="param-name">迭代次数</span>
+          <span class="param-value" id="iterVal">100</span>
+        </div>
+        <input type="range" id="iterSlider" min="10" max="500" step="5" value="100">
+      </div>
+      <div class="param-group">
+        <div class="param-label">
+          <span class="param-name">起始 X₀</span>
+          <span class="param-value" id="x0Val">-3.00</span>
+        </div>
+        <input type="range" id="x0Slider" min="-5" max="5" step="0.05" value="-3">
+      </div>
+      <div class="param-group">
+        <div class="param-label">
+          <span class="param-name">起始 Y₀</span>
+          <span class="param-value" id="y0Val">-3.00</span>
+        </div>
+        <input type="range" id="y0Slider" min="-5" max="5" step="0.05" value="-3">
+      </div>
+      <div class="btn-row" style="margin-top:8px;">
+        <button class="btn btn-primary" id="btnRun">▶ 运行优化</button>
+        <button class="btn btn-outline" id="btnReset">↺ 重置</button>
+      </div>
+    </div>
+
+    <!-- Presets -->
+    <div class="card">
+      <div class="card-title">💾 预设管理（迁移）</div>
+      <div class="preset-list" id="presetList">
+        <div style="color:var(--text-muted);font-size:0.78rem;text-align:center;padding:10px;">
+          暂无预设，调整参数后保存
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-outline btn-sm" id="btnSave">💾 保存预设</button>
+        <button class="btn btn-outline btn-sm" id="btnExport">📥 导出JSON</button>
+        <button class="btn btn-outline btn-sm" id="btnImport">📤 导入JSON</button>
+      </div>
+      <input type="file" id="importFile" accept=".json" style="display:none;">
+    </div>
+
+    <!-- Auto Optimization -->
+    <div class="card">
+      <div class="card-title">🚀 自动优化</div>
+      <button class="btn btn-warning" id="btnGridSearch" style="width:100%;">
+        🔍 网格搜索最佳参数
+      </button>
+      <div class="auto-result" id="autoResult"></div>
+    </div>
+
+  </aside>
+
+  <!-- Main Canvas Area -->
+  <main class="main-content">
+    <div class="canvas-card">
+      <canvas id="mainCanvas" width="600" height="600"></canvas>
+      <div class="legend">
+        <span class="legend-item"><span class="legend-dot" style="background:#22c55e;"></span> 起始点</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#ef4444;"></span> 终点</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#fbbf24;"></span> 最优解</span>
+        <span class="legend-item" style="color:#94a3b8;">—— 优化路径</span>
+      </div>
+    </div>
+    <div class="stats-bar" id="statsBar">
+      <div class="stat-card">
+        <div class="stat-value info" id="statIter">0</div>
+        <div class="stat-label">迭代次数</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value warn" id="statInit">0.00</div>
+        <div class="stat-label">初始函数值</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value good" id="statFinal">0.00</div>
+        <div class="stat-label">最终函数值</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value info" id="statImprove">0%</div>
+        <div class="stat-label">改善率</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statStatus" style="color:#94a3b8;">就绪</div>
+        <div class="stat-label">状态</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+// ==================== 状态管理 ====================
+const state = {
+  funcName: 'sphere',
+  learningRate: 0.10,
+  momentum: 0.80,
+  iterations: 100,
+  x0: -3,
+  y0: -3,
+  path: [],
+  converged: false,
+  presets: {}
+};
+
+// ==================== 优化函数定义 ====================
+const functions = {
+  sphere: {
+    name: 'Sphere',
+    formula: 'x² + y²',
+    f: (x, y) => x*x + y*y,
+    xMin: -4, xMax: 4, yMin: -4, yMax: 4,
+    trueMinX: 0, trueMinY: 0,
+    defaultX0: -3, defaultY0: -3
+  },
+  rosenbrock: {
+    name: 'Rosenbrock',
+    formula: '(1-x)² + 100(y-x²)²',
+    f: (x, y) => {
+      const a = 1 - x;
+      const b = y - x*x;
+      return a*a + 100 * b*b;
+    },
+    xMin: -2, xMax: 2.5, yMin: -1, yMax: 3.5,
+    trueMinX: 1, trueMinY: 1,
+    defaultX0: -1, defaultY0: 2
+  },
+  rastrigin: {
+    name: 'Rastrigin',
+    formula: '20 + x²-10cos(2πx) + y²-10cos(2πy)',
+    f: (x, y) => {
+      return 20 + x*x - 10*Math.cos(2*Math.PI*x) + y*y - 10*Math.cos(2*Math.PI*y);
+    },
+    xMin: -5.12, xMax: 5.12, yMin: -5.12, yMax: 5.12,
+    trueMinX: 0, trueMinY: 0,
+    defaultX0: -4, defaultY0: -4
+  }
+};
+
+// ==================== DOM 引用 ====================
+const canvas = document.getElementById('mainCanvas');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+
+// ==================== 梯度下降优化器 ====================
+function computeGradient(f, x, y, h = 1e-6) {
+  const dx = (f(x+h, y) - f(x-h, y)) / (2*h);
+  const dy = (f(x, y+h) - f(x, y-h)) / (2*h);
+  return [dx, dy];
+}
+
+function runGradientDescent() {
+  const func = functions[state.funcName];
+  const f = func.f;
+  const lr = state.learningRate;
+  const mom = state.momentum;
+  const iters = state.iterations;
+
+  let x = state.x0, y = state.y0;
+  let vx = 0, vy = 0;
+  const path = [{ x, y }];
+  let converged = false;
+
+  for (let i = 0; i < iters; i++) {
+    const [dx, dy] = computeGradient(f, x, y);
+    vx = mom * vx - lr * dx;
+    vy = mom * vy - lr * dy;
+    x += vx;
+    y += vy;
+
+    // Clamp to domain
+    x = Math.max(func.xMin - 2, Math.min(func.xMax + 2, x));
+    y = Math.max(func.yMin - 2, Math.min(func.yMax + 2, y));
+
+    path.push({ x, y });
+
+    // Check convergence
+    const gradNorm = Math.sqrt(dx*dx + dy*dy);
+    if (gradNorm < 1e-6) {
+      converged = true;
+    }
+  }
+
+  state.path = path;
+  state.converged = converged;
+}
+
+// ==================== 可视化渲染 ====================
+let heatmapData = null;
+
+function generateHeatmap() {
+  const func = functions[state.funcName];
+  const f = func.f;
+  const { xMin, xMax, yMin, yMax } = func;
+
+  const data = new Float64Array(W * H);
+  let minVal = Infinity, maxVal = -Infinity;
+
+  for (let py = 0; py < H; py++) {
+    const y = yMax - (py / H) * (yMax - yMin);
+    for (let px = 0; px < W; px++) {
+      const x = xMin + (px / W) * (xMax - xMin);
+      const z = f(x, y);
+      const idx = py * W + px;
+      data[idx] = z;
+      if (z < minVal) minVal = z;
+      if (z > maxVal) maxVal = z;
+    }
+  }
+  heatmapData = { data, minVal, maxVal };
+}
+
+function valueToColor(z, minVal, maxVal) {
+  // Terrain color map: blue (low) -> teal -> green -> yellow -> red (high)
+  if (maxVal - minVal < 1e-10) {
+    return [32, 128, 32]; // uniform green
+  }
+  let t = (z - minVal) / (maxVal - minVal);
+  t = Math.max(0, Math.min(1, t));
+
+  // Use 14 discrete contour levels
+  const levels = 14;
+  t = Math.round(t * levels) / levels;
+
+  // Interpolate through color stops
+  const stops = [
+    [ 0.00, [ 10, 20, 100] ],  // dark blue
+    [ 0.10, [ 20, 60, 160] ],  // blue
+    [ 0.20, [ 20, 120, 160] ], // teal-blue
+    [ 0.30, [ 20, 150, 120] ], // teal
+    [ 0.40, [ 30, 170, 80] ],  // green-teal
+    [ 0.50, [ 60, 180, 50] ],  // green
+    [ 0.60, [ 160, 190, 30] ], // yellow-green
+    [ 0.70, [ 200, 180, 20] ], // yellow
+    [ 0.80, [ 210, 130, 20] ], // orange-yellow
+    [ 0.85, [ 200, 80, 20] ],  // orange
+    [ 0.92, [ 190, 40, 20] ],  // red-orange
+    [ 0.97, [ 160, 20, 20] ],  // red
+    [ 1.00, [ 100, 10, 10] ],  // dark red
+  ];
+
+  let r = stops[0][1][0], g = stops[0][1][1], b = stops[0][1][2];
+  for (let i = 0; i < stops.length - 1; i++) {
+    const [t0, c0] = stops[i];
+    const [t1, c1] = stops[i + 1];
+    if (t >= t0 && t <= t1) {
+      const frac = (t - t0) / (t1 - t0);
+      r = Math.round(c0[0] + frac * (c1[0] - c0[0]));
+      g = Math.round(c0[1] + frac * (c1[1] - c0[1]));
+      b = Math.round(c0[2] + frac * (c1[2] - c0[2]));
+      break;
+    }
+  }
+  return [r, g, b];
+}
+
+function drawHeatmap() {
+  if (!heatmapData) generateHeatmap();
+  const { data, minVal, maxVal } = heatmapData;
+  const imgData = ctx.createImageData(W, H);
+
+  for (let py = 0; py < H; py++) {
+    for (let px = 0; px < W; px++) {
+      const idx = py * W + px;
+      const [r, g, b] = valueToColor(data[idx], minVal, maxVal);
+      const pi = idx * 4;
+      imgData.data[pi] = r;
+      imgData.data[pi + 1] = g;
+      imgData.data[pi + 2] = b;
+      imgData.data[pi + 3] = 220; // slight transparency
+    }
+  }
+  ctx.putImageData(imgData, 0, 0);
+
+  // Draw contour lines (edge detection on color levels)
+  for (let py = 1; py < H - 1; py++) {
+    for (let px = 1; px < W - 1; px++) {
+      const idx = py * W + px;
+      const level = Math.round(valueToColor(data[idx], minVal, maxVal)[0] / 20);
+      const rightLevel = Math.round(valueToColor(data[py * W + px + 1], minVal, maxVal)[0] / 20);
+      const downLevel = Math.round(valueToColor(data[(py+1) * W + px], minVal, maxVal)[0] / 20);
+      if (level !== rightLevel || level !== downLevel) {
+        const pi = idx * 4;
+        imgData.data[pi] = Math.min(255, imgData.data[pi] + 30);
+        imgData.data[pi + 1] = Math.min(255, imgData.data[pi + 1] + 30);
+        imgData.data[pi + 2] = Math.min(255, imgData.data[pi + 2] + 30);
+      }
+    }
+  }
+  ctx.putImageData(imgData, 0, 0);
+}
+
+function worldToScreen(wx, wy) {
+  const func = functions[state.funcName];
+  const sx = ((wx - func.xMin) / (func.xMax - func.xMin)) * W;
+  const sy = H - ((wy - func.yMin) / (func.yMax - func.yMin)) * H;
+  return [sx, sy];
+}
+
+function drawPath() {
+  if (state.path.length === 0) return;
+
+  const func = functions[state.funcName];
+  const points = state.path.map(p => worldToScreen(p.x, p.y));
+
+  // Draw path line with gradient
+  const grad = ctx.createLinearGradient(0, 0, W, 0);
+  grad.addColorStop(0, 'rgba(34, 197, 94, 0.8)');
+  grad.addColorStop(0.5, 'rgba(251, 191, 36, 0.8)');
+  grad.addColorStop(1, 'rgba(239, 68, 68, 0.8)');
+
+  ctx.beginPath();
+  ctx.moveTo(points[0][0], points[0][1]);
+  for (let i = 1; i < points.length; i++) {
+    ctx.lineTo(points[i][0], points[i][1]);
+  }
+  ctx.strokeStyle = grad;
+  ctx.lineWidth = 2.5;
+  ctx.shadowColor = 'rgba(255,255,255,0.4)';
+  ctx.shadowBlur = 4;
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Draw intermediate steps
+  const step = Math.max(1, Math.floor(points.length / 50));
+  for (let i = 0; i < points.length; i += step) {
+    const alpha = 0.3 + 0.5 * (i / points.length);
+    ctx.beginPath();
+    ctx.arc(points[i][0], points[i][1], 2.5, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+    ctx.fill();
+  }
+
+  // Start point (green)
+  ctx.beginPath();
+  ctx.arc(points[0][0], points[0][1], 8, 0, Math.PI * 2);
+  ctx.fillStyle = '#22c55e';
+  ctx.fill();
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // End point (red)
+  const last = points[points.length - 1];
+  ctx.beginPath();
+  ctx.arc(last[0], last[1], 8, 0, Math.PI * 2);
+  ctx.fillStyle = '#ef4444';
+  ctx.fill();
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // True minimum (gold star)
+  const [tmx, tmy] = worldToScreen(func.trueMinX, func.trueMinY);
+  drawStar(tmx, tmy, 5, 10, 4, '#fbbf24');
+
+  // Arrow indicating direction on path
+  if (points.length > 10) {
+    const mid = Math.floor(points.length / 3);
+    const [ax, ay] = points[mid];
+    const [bx, by] = points[mid + 3];
+    const angle = Math.atan2(by - ay, bx - ax);
+    ctx.beginPath();
+    ctx.moveTo(bx, by);
+    ctx.lineTo(bx - 10 * Math.cos(angle - 0.5), by - 10 * Math.sin(angle - 0.5));
+    ctx.lineTo(bx - 10 * Math.cos(angle + 0.5), by - 10 * Math.sin(angle + 0.5));
+    ctx.closePath();
+    ctx.fillStyle = '#fff';
+    ctx.fill();
+  }
+}
+
+function drawStar(cx, cy, spikes, outerR, innerR, color) {
+  ctx.beginPath();
+  for (let i = 0; i < spikes * 2; i++) {
+    const r = i % 2 === 0 ? outerR : innerR;
+    const angle = (i * Math.PI) / spikes - Math.PI / 2;
+    const x = cx + r * Math.cos(angle);
+    const y = cy + r * Math.sin(angle);
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+}
+
+function render() {
+  drawHeatmap();
+  if (state.path.length > 0) {
+    drawPath();
+  }
+
+  // Draw axis labels
+  const func = functions[state.funcName];
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  ctx.font = '11px Consolas, monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(`X: [${func.xMin}, ${func.xMax}]`, W/2, H - 8);
+  ctx.save();
+  ctx.translate(12, H/2);
+  ctx.rotate(-Math.PI/2);
+  ctx.fillText(`Y: [${func.yMin}, ${func.yMax}]`, 0, 0);
+  ctx.restore();
+}
+
+// ==================== 统计更新 ====================
+function updateStats() {
+  const func = functions[state.funcName];
+  const initialVal = func.f(state.x0, state.y0);
+
+  document.getElementById('statIter').textContent = state.path.length > 0 ? state.path.length - 1 : 0;
+
+  document.getElementById('statInit').textContent = initialVal.toFixed(4);
+
+  if (state.path.length > 0) {
+    const last = state.path[state.path.length - 1];
+    const finalVal = func.f(last.x, last.y);
+    document.getElementById('statFinal').textContent = finalVal.toFixed(6);
+    const improve = ((initialVal - finalVal) / Math.max(initialVal, 1e-10) * 100);
+    document.getElementById('statImprove').textContent = improve.toFixed(1) + '%';
+    if (finalVal < 0.01) {
+      document.getElementById('statStatus').textContent = '✅ 已收敛';
+      document.getElementById('statStatus').style.color = '#10b981';
+    } else if (improve > 90) {
+      document.getElementById('statStatus').textContent = '🟡 接近最优';
+      document.getElementById('statStatus').style.color = '#f59e0b';
+    } else {
+      document.getElementById('statStatus').textContent = '🔴 可继续优化';
+      document.getElementById('statStatus').style.color = '#ef4444';
+    }
+  } else {
+    document.getElementById('statFinal').textContent = '—';
+    document.getElementById('statImprove').textContent = '—';
+    document.getElementById('statStatus').textContent = '就绪';
+    document.getElementById('statStatus').style.color = '#94a3b8';
+  }
+}
+
+// ==================== 预设管理（迁移功能）====================
+function loadPresets() {
+  try {
+    const saved = localStorage.getItem('algo-tuning-presets');
+    if (saved) state.presets = JSON.parse(saved);
+  } catch(e) {
+    state.presets = {};
+  }
+}
+
+function savePresetsToStorage() {
+  localStorage.setItem('algo-tuning-presets', JSON.stringify(state.presets));
+}
+
+function getCurrentParams() {
+  return {
+    funcName: state.funcName,
+    learningRate: state.learningRate,
+    momentum: state.momentum,
+    iterations: state.iterations,
+    x0: state.x0,
+    y0: state.y0
+  };
+}
+
+function applyParams(params) {
+  state.funcName = params.funcName || 'sphere';
+  state.learningRate = params.learningRate;
+  state.momentum = params.momentum;
+  state.iterations = params.iterations;
+  state.x0 = params.x0;
+  state.y0 = params.y0;
+  syncUI();
+  heatmapData = null;
+  runGradientDescent();
+  render();
+  updateStats();
+}
+
+function renderPresetList() {
+  const container = document.getElementById('presetList');
+  const names = Object.keys(state.presets);
+  if (names.length === 0) {
+    container.innerHTML = '<div style="color:var(--text-muted);font-size:0.78rem;text-align:center;padding:10px;">暂无预设，调整参数后保存</div>';
+    return;
+  }
+  container.innerHTML = names.map(name => {
+    const p = state.presets[name];
+    return `
+      <div class="preset-item" data-name="${name}">
+        <span onclick="applyPreset('${name}')" style="flex:1;cursor:pointer;">
+          🎯 ${name} <span style="color:var(--text-muted);font-size:0.7rem;">(${p.funcName}, lr=${p.learningRate})</span>
+        </span>
+        <button class="del-btn" onclick="deletePreset('${name}');event.stopPropagation();">✕</button>
+      </div>`;
+  }).join('');
+}
+
+function savePreset() {
+  const name = prompt('请输入预设名称：', `预设-${Object.keys(state.presets).length + 1}`);
+  if (!name) return;
+  state.presets[name] = getCurrentParams();
+  savePresetsToStorage();
+  renderPresetList();
+}
+
+function applyPreset(name) {
+  const params = state.presets[name];
+  if (!params) return;
+  applyParams(params);
+}
+
+function deletePreset(name) {
+  if (!confirm(`确定删除预设 "${name}"？`)) return;
+  delete state.presets[name];
+  savePresetsToStorage();
+  renderPresetList();
+}
+
+function exportPresets() {
+  const blob = new Blob([JSON.stringify(state.presets, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `algorithm-presets-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importPresets(file) {
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const imported = JSON.parse(e.target.result);
+      const count = Object.keys(imported).length;
+      Object.assign(state.presets, imported);
+      savePresetsToStorage();
+      renderPresetList();
+      alert(`成功导入 ${count} 个预设！`);
+    } catch(err) {
+      alert('导入失败：无效的JSON文件');
+    }
+  };
+  reader.readAsText(file);
+}
+
+// ==================== 自动优化（网格搜索）====================
+function gridSearch() {
+  const func = functions[state.funcName];
+  const lrCandidates = [0.001, 0.005, 0.01, 0.05, 0.1, 0.2, 0.3, 0.5];
+  const momCandidates = [0, 0.3, 0.5, 0.7, 0.8, 0.9, 0.95, 0.99];
+  const iters = 200;
+
+  let bestResult = { lr: 0, mom: 0, value: Infinity };
+  let results = [];
+
+  const origLR = state.learningRate;
+  const origMom = state.momentum;
+  const origIters = state.iterations;
+
+  state.iterations = iters;
+
+  for (const lr of lrCandidates) {
+    for (const mom of momCandidates) {
+      state.learningRate = lr;
+      state.momentum = mom;
+      state.x0 = func.defaultX0;
+      state.y0 = func.defaultY0;
+      runGradientDescent();
+      const last = state.path[state.path.length - 1];
+      const finalVal = func.f(last.x, last.y);
+
+      results.push({ lr, mom, value: finalVal });
+
+      if (finalVal < bestResult.value) {
+        bestResult = { lr, mom, value: finalVal };
+      }
+    }
+  }
+
+  // Restore
+  state.learningRate = origLR;
+  state.momentum = origMom;
+  state.iterations = origIters;
+
+  // Display results
+  const resultDiv = document.getElementById('autoResult');
+  resultDiv.classList.add('show');
+  resultDiv.innerHTML = `
+    <div style="font-weight:700;margin-bottom:6px;">🏆 网格搜索结果 (${results.length} 组合):</div>
+    <div>最佳参数: <span class="best">lr = ${bestResult.lr}, momentum = ${bestResult.mom}</span></div>
+    <div>最优函数值: <span class="best">${bestResult.value.toFixed(8)}</span></div>
+    <div style="margin-top:6px;font-size:0.72rem;color:var(--text-muted);">
+      Top-5: ${results.sort((a,b) => a.value - b.value).slice(0,5).map(r =>
+        `lr=${r.lr},m=${r.mom}:${r.value.toFixed(4)}`
+      ).join(' | ')}
+    </div>
+    <button class="btn btn-sm btn-success" onclick="applyBestResult(${bestResult.lr}, ${bestResult.mom})" style="margin-top:6px;">
+      ✅ 应用最佳参数
+    </button>
+  `;
+}
+
+function applyBestResult(lr, mom) {
+  state.learningRate = lr;
+  state.momentum = mom;
+  syncUI();
+  heatmapData = null;
+  runGradientDescent();
+  render();
+  updateStats();
+}
+
+// ==================== UI 同步 ====================
+function syncUI() {
+  document.getElementById('lrSlider').value = state.learningRate;
+  document.getElementById('lrVal').textContent = state.learningRate.toFixed(3);
+  document.getElementById('momSlider').value = state.momentum;
+  document.getElementById('momVal').textContent = state.momentum.toFixed(2);
+  document.getElementById('iterSlider').value = state.iterations;
+  document.getElementById('iterVal').textContent = state.iterations;
+  document.getElementById('x0Slider').value = state.x0;
+  document.getElementById('x0Val').textContent = state.x0.toFixed(2);
+  document.getElementById('y0Slider').value = state.y0;
+  document.getElementById('y0Val').textContent = state.y0.toFixed(2);
+
+  // Function radio
+  document.querySelectorAll('.func-option').forEach(el => {
+    el.classList.toggle('active', el.dataset.func === state.funcName);
+  });
+  document.querySelector(`input[name="func"][value="${state.funcName}"]`).checked = true;
+
+  // Update slider ranges based on function domain
+  const func = functions[state.funcName];
+  document.getElementById('x0Slider').min = func.xMin - 1;
+  document.getElementById('x0Slider').max = func.xMax + 1;
+  document.getElementById('y0Slider').min = func.yMin - 1;
+  document.getElementById('y0Slider').max = func.yMax + 1;
+}
+
+// ==================== 事件绑定 ====================
+function initEvents() {
+  // Sliders
+  document.getElementById('lrSlider').addEventListener('input', function() {
+    state.learningRate = parseFloat(this.value);
+    document.getElementById('lrVal').textContent = state.learningRate.toFixed(3);
+    heatmapData = null;
+    runGradientDescent();
+    render();
+    updateStats();
+  });
+
+  document.getElementById('momSlider').addEventListener('input', function() {
+    state.momentum = parseFloat(this.value);
+    document.getElementById('momVal').textContent = state.momentum.toFixed(2);
+    heatmapData = null;
+    runGradientDescent();
+    render();
+    updateStats();
+  });
+
+  document.getElementById('iterSlider').addEventListener('input', function() {
+    state.iterations = parseInt(this.value);
+    document.getElementById('iterVal').textContent = state.iterations;
+    heatmapData = null;
+    runGradientDescent();
+    render();
+    updateStats();
+  });
+
+  document.getElementById('x0Slider').addEventListener('input', function() {
+    state.x0 = parseFloat(this.value);
+    document.getElementById('x0Val').textContent = state.x0.toFixed(2);
+    heatmapData = null;
+    runGradientDescent();
+    render();
+    updateStats();
+  });
+
+  document.getElementById('y0Slider').addEventListener('input', function() {
+    state.y0 = parseFloat(this.value);
+    document.getElementById('y0Val').textContent = state.y0.toFixed(2);
+    heatmapData = null;
+    runGradientDescent();
+    render();
+    updateStats();
+  });
+
+  // Function selection
+  document.querySelectorAll('.func-option').forEach(el => {
+    el.addEventListener('click', function() {
+      const funcName = this.dataset.func;
+      state.funcName = funcName;
+      const func = functions[funcName];
+      state.x0 = func.defaultX0;
+      state.y0 = func.defaultY0;
+      syncUI();
+      heatmapData = null;
+      runGradientDescent();
+      render();
+      updateStats();
+    });
+  });
+
+  // Buttons
+  document.getElementById('btnRun').addEventListener('click', () => {
+    runGradientDescent();
+    render();
+    updateStats();
+  });
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    const func = functions[state.funcName];
+    state.learningRate = 0.1;
+    state.momentum = 0.8;
+    state.iterations = 100;
+    state.x0 = func.defaultX0;
+    state.y0 = func.defaultY0;
+    state.path = [];
+    syncUI();
+    heatmapData = null;
+    runGradientDescent();
+    render();
+    updateStats();
+  });
+
+  document.getElementById('btnSave').addEventListener('click', savePreset);
+  document.getElementById('btnExport').addEventListener('click', exportPresets);
+
+  document.getElementById('btnImport').addEventListener('click', () => {
+    document.getElementById('importFile').click();
+  });
+
+  document.getElementById('importFile').addEventListener('change', (e) => {
+    if (e.target.files[0]) {
+      importPresets(e.target.files[0]);
+    }
+  });
+
+  document.getElementById('btnGridSearch').addEventListener('click', gridSearch);
+}
+
+// ==================== 初始化 ====================
+function init() {
+  loadPresets();
+  renderPresetList();
+  syncUI();
+  generateHeatmap();
+  runGradientDescent();
+  render();
+  updateStats();
+  initEvents();
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
